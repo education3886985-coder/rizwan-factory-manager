@@ -70,9 +70,9 @@ export default {
             result = await env.DB.prepare(
               `SELECT lot_no, master_name, cut_date, worker_name, made_date, pieces,
                rate_per_piece, status, notes, photo_data, created_at, updated_at
-               FROM lots WHERE lot_no LIKE ? OR worker_name LIKE ? OR master_name LIKE ?
+               FROM lots WHERE lot_no LIKE ? OR worker_name LIKE ? OR master_name LIKE ? OR CAST(pieces AS TEXT) = ?
                ORDER BY updated_at DESC LIMIT 200`
-            ).bind(`%${q}%`, `%${q}%`, `%${q}%`).all();
+            .bind(`%${q}%`, `%${q}%`, `%${q}%`, q).all();
           } else {
             result = await env.DB.prepare(
               `SELECT lot_no, master_name, cut_date, worker_name, made_date, pieces,
