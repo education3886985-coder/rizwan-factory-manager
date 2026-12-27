@@ -172,6 +172,11 @@ if(!confirm("Are you sure you want to delete Lot #"+lot+"?"))return;
 const r=await fetch("/api/lots/"+encodeURIComponent(lot),{method:"DELETE",headers:headers()});
 if(r.ok)loadLots();else alert("Delete failed");
 };
+  if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("/sw.js");
+  });
+  }
 </script>
 </body>
 </html>
