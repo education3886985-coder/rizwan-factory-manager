@@ -1,0 +1,12 @@
+name = "rizwan-factory-api"
+main = "src/index.js"
+compatibility_date = "2026-12-27"
+
+[assets]
+directory = "./public"
+binding = "ASSETS"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "rizwan-factory-db"
+database_id = "36f763d9-7115-410d-84cc-eac5b5e7993"
