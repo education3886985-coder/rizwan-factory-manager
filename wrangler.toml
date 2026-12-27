@@ -2,8 +2,9 @@ name = "rizwan-factory-api"
 main = "index.js"
 compatibility_date = "2026-12-27"
 
-[assets]
-directory = directory = "."
+[assets]directory = 
+
+directory =  "."
 binding = "ASSETS"
 
 [[d1_databases]]
