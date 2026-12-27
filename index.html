@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rizwan Factory Manager</title>
+<style>
+:root{font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:#172033;background:#f3f5f9}
+*{box-sizing:border-box}body{margin:0}.top{background:#10264a;color:white;padding:20px 16px}
+.top h1{font-size:22px;margin:0 0 4px}.top p{margin:0;color:#d7e4ff;font-size:13px}
+main{max-width:900px;margin:18px auto;padding:0 12px}.panel{background:white;border:1px solid #e3e8f0;border-radius:14px;padding:16px;margin-bottom:14px;box-shadow:0 3px 12px #1c31500a}
+h2{font-size:18px;margin:0 0 12px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+label{font-size:13px;font-weight:650;display:block;margin-bottom:5px}input,select,textarea{width:100%;border:1px solid #ccd5e2;border-radius:9px;padding:11px;font:inherit;font-size:15px;background:#fff}
+textarea{min-height:70px;resize:vertical}.full{grid-column:1/-1}
+button{border:0;border-radius:9px;padding:12px 16px;background:#1765d1;color:#fff;font-weight:700;font-size:15px;cursor:pointer}
+.secondary{background:#eaf1fb;color:#164b91}.danger{background:#fff0f0;color:#b42318}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+#status{font-size:13px;margin-top:9px;color:#17633b}.searchrow{display:flex;gap:8px}.searchrow input{flex:1}
+.item{border:1px solid #e3e8f0;border-radius:12px;padding:12px;margin-top:10px;display:grid;grid-template-columns:72px 1fr;gap:12px}
+.thumb{width:72px;height:82px;object-fit:cover;border-radius:8px;background:#eef2f7}
+.item h3{margin:0 0 4px;font-size:16px}.meta{font-size:13px;color:#526078;line-height:1.55}.empty{color:#6b7280;text-align:center;padding:18px}
+.small{font-size:12px;color:#667085}.hide{display:none!important}
+@media(max-width:560px){.grid{grid-template-columns:1fr}.full{grid-column:auto}.top h1{font-size:20px}.item{grid-template-columns:62px 1fr}.thumb{width:62px;height:72px}}
+</style>
+</head>
+<body>
+<header class="top"><h1>Rizwan Factory Manager</h1><p>लॉट रिकॉर्ड • कारीगर • रेट • पीस • डिजाइन फोटो</p></header>
+<main>
+<section class="panel" id="loginPanel">
+<h2>फैक्ट्री लॉगिन</h2>
+<label>APP_PASSWORD डालें</label><input id="password" type="password" placeholder="अपना पासवर्ड">
+<div class="actions"><button id="loginBtn">लॉगिन करें</button></div>
+<div class="small">अगर Cloudflare में APP_PASSWORD Secret नहीं बनाया है, तो पासवर्ड खाली छोड़कर लॉगिन करें।</div>
+<div id="loginMsg" class="small"></div>
+</section>
+
+<section class="panel hide" id="appPanel">
+<h2>नया लॉट सेव करें / पुराना लॉट अपडेट करें</h2>
+<form id="lotForm">
+<div class="grid">
+<div><label>लॉट नंबर *</label><input name="lot_no" required placeholder="जैसे 304"></div>
+<div><label>कारीगर का नाम *</label><input name="worker_name" required placeholder="कारीगर का नाम"></div>
+<div><label>मास्टर का नाम</label><input name="master_name" placeholder="जिस मास्टर ने काटा"></div>
+<div><label>कुल पीस</label><input name="pieces" type="number" min="0" value="0"></div>
+<div><label>पीस का रेट (₹)</label><input name="rate_per_piece" type="number" min="0" step="0.01" value="0"></div>
+<div><label>स्थिति</label><select name="status"><option>कारीगर के पास</option><option>तैयारी पर</option><option>कढ़ाई पर</option><option>बन गया</option><option>जमा हो गया</option></select></div>
+<div><label>माल कटने की तारीख</label><input name="cut_date" type="date"></div>
+<div><label>बनने की तारीख</label><input name="made_date" type="date"></div>
+<div class="full"><label>डिजाइन की फोटो</label><input id="photo" type="file" accept="image/*"><div class="small">छोटी फोटो चुनें (लगभग 1 MB से कम)।</div></div>
+<div class="full"><label>नोट / खास जानकारी</label><textarea name="notes" placeholder="कोई जरूरी जानकारी..."></textarea></div>
+</div>
+<div class="actions"><button type="submit">लॉट सेव करें</button><button type="reset" class="secondary" id="resetBtn">फॉर्म साफ करें</button></div>
+<div id="status" role="status"></div>
+</form>
+</section>
+
+<section class="panel hide" id="recordsPanel">
+<h2>लॉट खोजें</h2>
+<div class="searchrow"><input id="search" placeholder="लॉट नंबर या कारीगर का नाम लिखें"><button id="searchBtn">सर्च</button></div>
+<div id="records"></div>
+</section>
+</main>
+<script>
+let appPassword = "";
+const $ = id => document.getElementById(id);
+function headers(){return {"Content-Type":"application/json","X-App-Password":appPassword};}
+async function login(){
+  appPassword=$("password").value;
+  $("loginMsg").textContent="जाँच हो रही है...";
+  try{
+    const r=await fetch("/api/login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({password:appPassword})});
+    const d=await r.json(); if(!r.ok) throw new Error(d.error||"लॉगिन नहीं हुआ");
+    $("loginPanel").classList.add("hide");$("appPanel").classList.remove("hide");$("recordsPanel").classList.remove("hide");loadLots();
+  }catch(e){$("loginMsg").textContent=e.message;}
+}
+$("loginBtn").addEventListener("click",login);
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+async function loadLots(){
+  const q=$("search").value.trim();
+  const r=await fetch("/api/lots?q="+encodeURIComponent(q),{headers:headers()});
+  const d=await r.json(); if(!r.ok){$("records").textContent=d.error||"डेटा नहीं मिला";return;}
+  const lots=d.lots||[];
+  $("records").innerHTML=lots.length?lots.map(x=>`
+  <article class="item">
+    ${x.photo_data?`<img class="thumb" src="${x.photo_data}" alt="डिजाइन">`:`<div class="thumb"></div>`}
+    <div><h3>लॉट #${esc(x.lot_no)}</h3>
+    <div class="meta"><b>कारीगर:</b> ${esc(x.worker_name)} · <b>पीस:</b> ${esc(x.pieces)}<br>
+    <b>रेट:</b> ₹${esc(x.rate_per_piece)} · <b>स्थिति:</b> ${esc(x.status)}<br>
+    <b>मास्टर:</b> ${esc(x.master_name||"-")}<br>
+    <b>कटा:</b> ${esc(x.cut_date||"-")} · <b>बना:</b> ${esc(x.made_date||"-")}<br>${esc(x.notes||"")}</div>
+    <div class="actions"><button class="secondary" onclick="editLot('${encodeURIComponent(x.lot_no)}')">एडिट करें</button><button class="danger" onclick="deleteLot('${encodeURIComponent(x.lot_no)}')">डिलीट</button></div>
+    </div></article>`).join(""):'<div class="empty">अभी कोई लॉट रिकॉर्ड नहीं मिला।</div>';
+}
+$("searchBtn").addEventListener("click",loadLots);
+$("search").addEventListener("keydown",e=>{if(e.key==="Enter")loadLots();});
+$("lotForm").addEventListener("submit",async e=>{
+  e.preventDefault();const f=e.currentTarget;const b=Object.fromEntries(new FormData(f).entries());
+  b.pieces=Number(b.pieces||0);b.rate_per_piece=Number(b.rate_per_piece||0);
+  const file=$("photo").files[0];
+  try{
+    if(file){if(file.size>1000000)throw new Error("फोटो 1 MB से छोटी चुनें।");b.photo_data=await new Promise((res,rej)=>{const rd=new FileReader();rd.onload=()=>res(rd.result);rd.onerror=rej;rd.readAsDataURL(file);});}
+    $("status").textContent="सेव हो रहा है...";
+    const r=await fetch("/api/lots",{method:"POST",headers:headers(),body:JSON.stringify(b)});const d=await r.json();
+    if(!r.ok)throw new Error(d.error||"सेव नहीं हुआ");
+    $("status").textContent="✓ "+d.message;f.reset();loadLots();
+  }catch(err){$("status").textContent="त्रुटि: "+err.message;}
+});
+window.editLot=async encoded=>{
+  const lot=decodeURIComponent(encoded);const r=await fetch("/api/lots?q="+encodeURIComponent(lot),{headers:headers()});const d=await r.json();const x=(d.lots||[]).find(a=>a.lot_no===lot);if(!x)return;
+  const f=$("lotForm");for(const k of ["lot_no","worker_name","master_name","pieces","rate_per_piece","status","cut_date","made_date","notes"])if(f.elements[k])f.elements[k].value=x[k]??"";
+  $("status").textContent="लॉट #"+lot+" फॉर्म में खुल गया है। बदलाव करके सेव करें।";window.scrollTo({top:0,behavior:"smooth"});
+};
+window.deleteLot=async encoded=>{
+  const lot=decodeURIComponent(encoded);if(!confirm("लॉट #"+lot+" डिलीट करना चाहते हैं?"))return;
+  const r=await fetch("/api/lots/"+encodeURIComponent(lot),{method:"DELETE",headers:headers()});if(r.ok)loadLots();else alert("डिलीट नहीं हुआ");
+};
+</script>
+</body></html>
