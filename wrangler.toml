@@ -2,12 +2,12 @@ name = "rizwan-factory-api"
 main = "index.js"
 compatibility_date = "2026-12-27"
 
-[assets]directory = 
+[assets]
 
-directory =  "."
+directory ="."
 binding = "ASSETS"
 
 [[d1_databases]]
 binding = "DB"
-database_name = "rizwan-factory-db"
+database_name = "rizw toan-factory-db"
 database_id = "36f763d9-7115-410d-84cc-eac5b5e7993"
