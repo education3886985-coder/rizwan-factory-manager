@@ -53,6 +53,38 @@ button{border:0;border-radius:9px;padding:12px 16px;background:#1765d1;color:#ff
   background:linear-gradient(90deg,#d99b16,#ffe18a,#d99b16);
   color:#101522;font-weight:800;font-size:18px;
 }
+#dashboard{
+  padding:18px 10px;
+  background:linear-gradient(145deg,#06152b,#10294a);
+  color:white;
+  min-height:80vh;
+}
+.dash-welcome{
+  text-align:center;
+  padding:22px 10px 30px;
+}
+.dash-welcome h1{
+  color:#f5ca60;
+  font-size:25px;
+}
+.dash-welcome p{color:#fff;font-size:16px}
+.dash-card{
+  display:flex;
+  align-items:center;
+  gap:16px;
+  padding:24px 16px;
+  margin:22px 0;
+  border:2px solid #e9bd4b;
+  border-radius:24px;
+  color:white;
+  box-shadow:0 8px 20px #0005;
+}
+.dash-card h2{font-size:23px;margin:0 0 8px}
+.dash-card p{font-size:13px;margin:0}
+.dash-card span{font-size:30px;color:#ffd66b}
+.dash-icon{font-size:42px;color:#ffd66b}
+.account-card{background:linear-gradient(120deg,#09264a,#123d68)}
+.lots-card{background:linear-gradient(120deg,#350b25,#65133e)}
 </style>
 </head>
 <body>
@@ -64,7 +96,7 @@ button{border:0;border-radius:9px;padding:12px 16px;background:#1765d1;color:#ff
     <h2>Factory Manager</h2>
     <img class="login-photo" src="/rizwan-login-photo.png">
     <h2>Mohd Rizwan</h2>
-    <p>Factory Owner</p>
+    <p>Factory Supervisor</p>
   </div>
 
   <div class="login-card">
@@ -77,6 +109,32 @@ button{border:0;border-radius:9px;padding:12px 16px;background:#1765d1;color:#ff
   </div>
 </section>
 <section class="panel hide" id="appPanel">
+  <div id="dashboard">
+  <div class="dash-welcome">
+    <h1>Welcome, Mohd Rizwan</h1>
+    <p>Factory Supervisor</p>
+  </div>
+
+  <div class="dash-card account-card"
+       onclick="openMainAccount()">
+    <div class="dash-icon">₹</div>
+    <div>
+      <h2>Main Account</h2>
+      <p>Earning • Received • Remaining Balance</p>
+    </div>
+    <span>➜</span>
+  </div>
+
+  <div class="dash-card lots-card"
+       onclick="openLots()">
+    <div class="dash-icon">▱</div>
+    <div>
+      <h2>Lots</h2>
+      <p>Lot Add • Edit • View • Search</p>
+    </div>
+    <span>➜</span>
+  </div>
+  </div>
 <h2>Add New Lot / Update Existing Lot</h2>
 <form id="lotForm">
 <div class="grid">
