@@ -228,7 +228,7 @@ const d=await r.json();
 if(!r.ok) throw new Error(d.error||"Login failed");
 $("loginPanel").classList.add("hide");
 $("appPanel").classList.remove("hide");
-$("recordsPanel").classList.remove("hide");
+$("recordsPanel").classList.add("hide");
 loadLots();
 }catch(e){$("loginMsg").textContent=e.message;}
 }
@@ -313,6 +313,90 @@ if(r.ok)loadLots();else alert("Delete failed");
     navigator.serviceWorker.register("/sw.js");
   });
   }
+async function loadAccount() {
+  const r = await fetch("/api/account", {
+    headers: headers()
+  });
+  const d = await r.json();
+  if (!r.ok) throw new Error(d.error || "Account load failed");
+
+  const entries = d.entries || [];
+  const earned = entries.reduce((s, x) => s + Number(x.earned), 0);
+  const received = entries.reduce((s, x) => s + Number(x.received), 0);
+
+  $("totalEarning").textContent = "₹" + earned.toLocaleString("en-IN");
+  $("totalReceived").textContent = "₹" + received.toLocaleString("en-IN");
+  $("remainingBalance").textContent = "₹" + (earned - received).toLocaleString("en-IN");
+
+  $("accountHistory").innerHTML = entries.map(x => `
+    <article class="item">
+      <b>${esc(x.entry_date)}</b>
+      <p>Earned: ₹${Number(x.earned).toLocaleString("en-IN")}</p>
+      <p>Received: ₹${Number(x.received).toLocaleString("en-IN")}</p>
+      <p>Notes: ${esc(x.notes || "-")}</p>
+    </article>
+  `).join("") || "No account entries yet.";
+}
+
+$("accountForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const f = e.currentTarget;
+  const b = Object.fromEntries(new FormData(f).entries());
+
+  try {
+    const r = await fetch("/api/account", {
+      method: "POST",
+      headers: headers(),
+      body: JSON.stringify(b)
+    });
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.error || "Save failed");
+
+    f.reset();
+    await loadAccount();
+    alert("Account entry saved!");
+  } catch (err) {
+    alert(err.message);
+  }
+});
+
+function openDashboard() {
+  $("dashboard").style.display = "block";
+  $("mainAccountPanel").classList.add("hide");
+  $("lotForm").style.display = "none";
+  $("lotForm").previousElementSibling.style.display = "none";
+  $("recordsPanel").classList.add("hide");
+}
+
+window.openMainAccount = async function() {
+  $("dashboard").style.display = "none";
+  $("lotForm").style.display = "none";
+  $("lotForm").previousElementSibling.style.display = "none";
+  $("recordsPanel").classList.add("hide");
+  $("mainAccountPanel").classList.remove("hide");
+  try { await loadAccount(); }
+  catch (e) { alert(e.message); }
+};
+
+window.openLots = function() {
+  $("dashboard").style.display = "none";
+  $("mainAccountPanel").classList.add("hide");
+  $("lotForm").style.display = "block";
+  $("lotForm").previousElementSibling.style.display = "block";
+  $("recordsPanel").classList.remove("hide");
+};
+
+$("mainAccountPanel").insertAdjacentHTML(
+  "afterbegin",
+  '<button type="button" onclick="openDashboard()">← Dashboard</button>'
+);
+
+$("lotForm").previousElementSibling.insertAdjacentHTML(
+  "beforebegin",
+  '<button type="button" onclick="openDashboard()">← Dashboard</button>'
+);
+$("lotForm").style.display = "none";
+$("lotForm").previousElementSibling.style.display = "none";
 </script>
 </body>
 </html>
