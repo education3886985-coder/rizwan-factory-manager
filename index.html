@@ -165,6 +165,44 @@ button{border:0;border-radius:9px;padding:12px 16px;background:#1765d1;color:#ff
 <div class="searchrow"><input id="search" placeholder="Enter lot number or worker name"><button id="searchBtn">Search</button></div>
 <div id="records"></div>
 </section>
+<section class="panel hide" id="mainAccountPanel">
+  <h2>Main Account</h2>
+
+  <div class="account-summary">
+    <div>
+      <p>Total Earning</p>
+      <h2 id="totalEarning">₹0</h2>
+    </div>
+    <div>
+      <p>Total Received</p>
+      <h2 id="totalReceived">₹0</h2>
+    </div>
+    <div>
+      <p>Remaining Balance</p>
+      <h2 id="remainingBalance">₹0</h2>
+    </div>
+  </div>
+
+  <h3>Add New Entry</h3>
+  <form id="accountForm">
+    <label>Date</label>
+    <input type="date" name="date" required>
+
+    <label>Amount Earned (₹)</label>
+    <input type="number" name="earned" min="0" required>
+
+    <label>Amount Received (₹)</label>
+    <input type="number" name="received" min="0" required>
+
+    <label>Notes</label>
+    <input type="text" name="notes" placeholder="Details">
+
+    <button type="submit">Save Entry</button>
+  </form>
+
+  <h3>Account History</h3>
+  <div id="accountHistory"></div>
+</section>
 </main>
 
 <script>
