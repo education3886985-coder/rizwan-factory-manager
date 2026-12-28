@@ -39,6 +39,16 @@ async function ensureTable(db) {
     // Ignore only the expected duplicate-column case; surface other schema errors.
     if (!String(e.message || e).toLowerCase().includes("duplicate column")) throw e;
   }
+  await db.prepare(`
+    CREATE TABLE IF NOT EXISTS account_entries (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      entry_date TEXT NOT NULL,
+      earned REAL NOT NULL DEFAULT 0,
+      received REAL NOT NULL DEFAULT 0,
+      notes TEXT DEFAULT '',
+      created_at TEXT DEFAULT CURRENT_TIMESTAMP
+    )
+  `).run();
 }
 
 export default {
@@ -62,7 +72,30 @@ export default {
 
       try {
         await ensureTable(env.DB);
+if (url.pathname === "/api/account" && request.method === "GET") {
+  const result = await env.DB.prepare(
+    "SELECT * FROM account_entries ORDER BY entry_date DESC, id DESC"
+  ).all();
 
+  return json({ entries: result.results || [] });
+}
+
+if (url.pathname === "/api/account" && request.method === "POST") {
+  const b = await request.json();
+  const earned = Number(b.earned);
+  const received = Number(b.received);
+
+  if (!b.date || !Number.isFinite(earned) ||
+      !Number.isFinite(received) || earned < 0 || received < 0) {
+    return json({ error: "Please enter valid details" }, 400);
+  }
+
+  await env.DB.prepare(
+    "INSERT INTO account_entries (entry_date, earned, received, notes) VALUES (?, ?, ?, ?)"
+  ).bind(b.date, earned, received, String(b.notes || "")).run();
+
+  return json({ ok: true, message: "Account entry saved" });
+}
         if (url.pathname === "/api/lots" && request.method === "GET") {
           const q = (url.searchParams.get("q") || "").trim();
           let result;
