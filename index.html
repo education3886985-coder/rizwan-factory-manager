@@ -23,19 +23,59 @@ button{border:0;border-radius:9px;padding:12px 16px;background:#1765d1;color:#ff
 .item h3{margin:0 0 4px;font-size:16px}.meta{font-size:13px;color:#526078;line-height:1.55}.empty{color:#6b7280;text-align:center;padding:18px}
 .small{font-size:12px;color:#667085}.hide{display:none!important}
 @media(max-width:560px){.grid{grid-template-columns:1fr}.full{grid-column:auto}.top h1{font-size:20px}.item{grid-template-columns:62px 1fr}.thumb{width:62px;height:72px}}
+.login-screen{
+  min-height:100vh;
+  background:linear-gradient(145deg,#06152b,#102e50,#06152b);
+  padding:24px 16px;
+  color:white;
+}
+.login-brand{text-align:center;margin-bottom:20px}
+.login-brand h1{color:#f5c451;font-size:34px;margin:5px}
+.login-photo{
+  width:145px;height:145px;border-radius:50%;
+  object-fit:cover;border:5px solid #e9b83e;
+  box-shadow:0 0 22px #d9a52c;
+}
+.login-card{
+  max-width:480px;margin:20px auto;
+  padding:24px 18px;border:2px solid #d9aa38;
+  border-radius:25px;background:#0b2039;
+  box-shadow:0 10px 30px #0008;
+}
+.login-card h2{text-align:center;color:#fff}
+.login-card input{
+  width:100%;box-sizing:border-box;padding:15px;
+  margin:10px 0;border:1px solid #d9aa38;
+  border-radius:12px;background:#142b45;color:white;
+}
+.login-card button{
+  width:100%;padding:15px;border-radius:30px;
+  background:linear-gradient(90deg,#d99b16,#ffe18a,#d99b16);
+  color:#101522;font-weight:800;font-size:18px;
+}
 </style>
 </head>
 <body>
 <header class="top"><h1>Rizwan Factory Manager</h1><p>Lot Records • Workers • Rates • Pieces • Design Photos</p></header>
 <main>
-<section class="panel" id="loginPanel">
-<h2>Factory Login</h2>
-<label>Enter APP_PASSWORD</label><input id="password" type="password" placeholder="Enter your password">
-<div class="actions"><button id="loginBtn">Login</button></div>
-<div class="small">If you have not created an APP_PASSWORD Secret in Cloudflare, leave the password empty and log in.</div>
-<div id="loginMsg" class="small"></div>
-</section>
+<section class="login-screen" id="loginPanel">
+  <div class="login-brand">
+    <h1>Rizwan</h1>
+    <h2>Factory Manager</h2>
+    <img class="login-photo" src="/rizwan-login-photo.png">
+    <h2>Mohd Rizwan</h2>
+    <p>Factory Owner</p>
+  </div>
 
+  <div class="login-card">
+    <h2>Login to Your Account</h2>
+    <label>Enter Password</label>
+    <input id="password" type="password"
+      placeholder="Enter your password">
+    <button id="loginBtn">Login</button>
+    <div id="loginMsg" class="small"></div>
+  </div>
+</section>
 <section class="panel hide" id="appPanel">
 <h2>Add New Lot / Update Existing Lot</h2>
 <form id="lotForm">
