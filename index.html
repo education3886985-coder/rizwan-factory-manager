@@ -172,6 +172,125 @@ main {
     box-sizing: border-box;
   }
 }
+
+/* PREMIUM MOBILE LOGIN DESIGN */
+.login-screen {
+  width: 100% !important;
+  min-height: calc(100svh - 60px) !important;
+  box-sizing: border-box !important;
+  padding: 18px 16px 28px !important;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  background:
+    linear-gradient(180deg, rgba(2,15,38,.35), rgba(2,15,38,.25)),
+    linear-gradient(145deg, #06152b, #102b50, #06152b) !important;
+  color: white;
+}
+
+.login-brand {
+  width: 100%;
+  text-align: center;
+  margin: 12px 0 28px !important;
+}
+
+.login-brand h1 {
+  color: #f5c451 !important;
+  font-size: 42px !important;
+  margin: 5px 0 !important;
+  font-weight: 800;
+}
+
+.login-brand h2 {
+  color: white !important;
+  font-size: 21px !important;
+  margin: 0 0 14px !important;
+}
+
+.login-photo {
+  width: 190px !important;
+  height: 190px !important;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 5px solid #e9b83e !important;
+  box-shadow: 0 0 22px #d9a52c !important;
+}
+
+.login-brand p {
+  font-size: 17px;
+  color: #f5d77c;
+}
+
+.login-card {
+  width: 100% !important;
+  max-width: 420px !important;
+  box-sizing: border-box !important;
+  margin: 12px auto !important;
+  padding: 24px 20px !important;
+  border: 2px solid #d9aa38 !important;
+  border-radius: 28px !important;
+  background: rgba(4, 22, 48, .88) !important;
+  box-shadow: 0 10px 30px #0008 !important;
+}
+
+.login-card h2 {
+  color: white !important;
+  text-align: center;
+  font-size: 23px !important;
+  margin-bottom: 24px !important;
+}
+
+.login-card label {
+  color: white;
+  font-size: 16px;
+}
+
+.login-card input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 16px !important;
+  border: 1px solid #d9aa38 !important;
+  border-radius: 14px !important;
+  background: #102b50 !important;
+  color: white !important;
+  font-size: 16px;
+}
+
+.login-card button {
+  width: 100%;
+  padding: 17px !important;
+  border: 2px solid #ffe18a !important;
+  border-radius: 35px !important;
+  background: linear-gradient(90deg,#d99b16,#ffe18a,#d99b16) !important;
+  color: #101522 !important;
+  font-size: 20px !important;
+  font-weight: 800;
+}
+
+@media (max-width: 600px) {
+  .login-screen {
+    min-height: calc(100svh - 60px) !important;
+    padding: 18px 14px 25px !important;
+  }
+
+  .login-brand {
+    margin-bottom: 18px !important;
+  }
+
+  .login-photo {
+    width: 175px !important;
+    height: 175px !important;
+  }
+
+  .login-card {
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 15px auto !important;
+    padding: 22px 18px !important;
+  }
+}
+
 </style>
 </head>
 <body>
